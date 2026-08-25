@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swastik 2.0 &bull; AI Companion & Code Hub</title>
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Prism.js for Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <!-- Marked for Markdown rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --screen-bg: #030508;
+      --eye-color: #00f0ff;
+      --eye-glow: rgba(0, 240, 255, 0.6);
+      --casing: #151922;
+      --border-bezel: #242b3a;
+      --accent: #00f0ff;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #8b5cf6;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --panel-bg: rgba(21, 25, 34, 0.85);
+      --panel-border: rgba(56, 189, 248, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at 50% 20%, #151927 0%, #080a0f 70%, #030406 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    /* Header College Badge */
+    .header-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .college-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: #00f0ff;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #00f0ff;
+      animation: pulseAnim 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Main Container Layout */
+    .main-layout {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Robot Face Chassis */
+    .robot-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .robot-head {
+      width: 320px;
+      height: 210px;
+      background: var(--casing);
+      border-radius: 44px;
+      padding: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), inset 0 2px 4px rgba(255, 255, 255, 0.12);
+      border: 3px solid var(--border-bezel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .robot-head:hover {
+      border-color: rgba(0, 240, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .oled-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--screen-bg);
+      border-radius: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.95);
+    }
+
+    .eyes-container {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+
+    .eye {
+      width: 64px;
+      height: 86px;
+      background: var(--eye-color);
+      border-radius: 28px;
+      box-shadow: 0 0 32px var(--eye-glow), inset 0 0 10px rgba(255, 255, 255, 0.85);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .blink {
+      height: 4px !important;
+      border-radius: 2px !important;
+    }
+
+    /* Robot Emotional States */
+    .state-listening .eye {
+      --eye-color: #00f0ff;
+      --eye-glow: rgba(0, 240, 255, 0.9);
+      transform: scale(1.08);
+      height: 90px;
+    }
+
+    .state-thinking .eyes-container {
+      animation: thinkingOrbit 1.2s infinite ease-in-out alternate;
+    }
+
+    .state-thinking .eye {
+      --eye-color: #f59e0b;
+      --eye-glow: rgba(245, 158, 11, 0.8);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+    }
+
+    .state-speaking .eye {
+      --eye-color: #10b981;
+      --eye-glow: rgba(16, 185, 129, 0.85);
+      animation: talkBounce 0.3s infinite alternate ease-in-out;
+    }
+
+    .state-success .eye {
+      --eye-color: #38bdf8;
+      --eye-glow: rgba(56, 189, 248, 0.9);
+      border-radius: 24px 24px 8px 8px;
+      height: 60px;
+    }
+
+    @keyframes talkBounce {
+      0% { height: 50px; border-radius: 18px; }
+      100% { height: 88px; border-radius: 32px; }
+    }
+
+    @keyframes thinkingOrbit {
+      0% { transform: translateY(-8px) rotate(-5deg); }
+      100% { transform: translateY(8px) rotate(5deg); }
+    }
+
+    /* Status Bar & Live Subtitles */
+    .hud-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .hud-status-badge {
+      font-size: 0.75rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #64748b;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subtitles-box {
+      min-height: 40px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      text-align: center;
+      line-height: 1.5;
+      padding: 6px 16px;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      width: 100%;
+    }
+
+    /* Input & Action Section */
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 680px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 8px 6px 16px;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: #00f0ff;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+    }
+
+    .prompt-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .prompt-input::placeholder {
+      color: #64748b;
+    }
+
+    .icon-btn {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1rem;
+    }
+
+    .icon-btn:hover {
+      background: #334155;
+      color: #fff;
+      border-color: #475569;
+    }
+
+    .icon-btn.mic-active {
+      background: rgba(0, 240, 255, 0.15);
+      color: #00f0ff;
+      border-color: #00f0ff;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+      animation: pulseMic 1.5s infinite alternate;
+    }
+
+    @keyframes pulseMic {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, #00f0ff 0%, #0284c7 100%);
+      color: #040d1a;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      height: 38px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(0, 240, 255, 0.4);
+    }
+
+    /* Quick Prompt Chips */
+    .chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 720px;
+    }
+
+    .chip {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    /* --- THE TASK & CODE OUTPUT WINDOW --- */
+    .task-window {
+      width: 100%;
+      max-width: 820px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 240, 255, 0.08);
+      backdrop-filter: blur(16px);
+      margin-top: 10px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-window.hidden {
+      display: none;
+    }
+
+    .task-window.minimized .window-body {
+      display: none;
+    }
+
+    /* Window Header */
+    .window-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .window-title-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .window-status-pill {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .window-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .window-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+
+    .win-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .win-btn.close:hover {
+      background: rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      border-color: #ef4444;
+    }
+
+    /* Window Body */
+    .window-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    /* Code Container */
+    .code-wrapper {
+      position: relative;
+      background: #090d16;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      overflow: hidden;
+    }
+
+    .code-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .code-lang-tag {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #38bdf8;
+      letter-spacing: 1px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: #00f0ff;
+      color: #040d1a;
+      border-color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    }
+
+    .copy-btn.copied {
+      background: #10b981;
+      color: #fff;
+      border-color: #10b981;
+    }
+
+    pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 14px 16px !important;
+      background: transparent !important;
+      font-family: 'Fira Code', monospace !important;
+      font-size: 0.88rem !important;
+      line-height: 1.55 !important;
+      overflow-x: auto;
+    }
+
+    code[class*="language-"] {
+      font-family: 'Fira Code', monospace !important;
+      text-shadow: none !important;
+    }
+
+    /* Explanation & Markdown Text */
+    .formatted-content {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .formatted-content p {
+      margin-bottom: 8px;
+    }
+
+    .formatted-content ul, .formatted-content ol {
+      margin-left: 20px;
+      margin-bottom: 8px;
+    }
+
+    .formatted-content li {
+      margin-bottom: 4px;
+    }
+
+    .formatted-content strong {
+      color: #f8fafc;
+    }
+
+    .formatted-content code:not(pre code) {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85em;
+      color: #38bdf8;
+    }
+
+    /* Window Footer Controls */
+    .window-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(15, 23, 42, 0.5);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .audio-replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      transition: all 0.2s;
+    }
+
+    .audio-replay-btn:hover {
+      border-color: #00f0ff;
+      color: #00f0ff;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      .robot-head {
+        width: 270px;
+        height: 180px;
+      }
+      .eye {
+        width: 52px;
+        height: 72px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="college-badge">
+      <div class="pulse-dot"></div>
+      Rajarambapu Institute of Technology (Polytechnic) &bull; Lohegaon, Pune
+    </div>
+  </div>
+
+  <div class="main-layout">
+
+    <!-- Robot Face -->
+    <div class="robot-stage">
+      <div class="robot-head">
+        <div class="oled-screen" id="screen">
+          <div class="eyes-container" id="eyesGroup">
+            <div class="eye" id="leftEye"></div>
+            <div class="eye" id="rightEye"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUD Status & Subtitles -->
+      <div class="hud-controls">
+        <div class="hud-status-badge" id="statusBadge">
+          <span id="statusIndicator">●</span> <span id="statusLabel">READY</span>
+        </div>
+        <div class="subtitles-box" id="dialogueText">
+          Click the mic or type below to ask Swastik for code, tasks, or campus info.
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Bar -->
+    <div class="input-wrapper">
+      <button class="icon-btn" id="micToggleBtn" title="Toggle Voice Mic">🎤</button>
+      <input type="text" class="prompt-input" id="textPromptInput" placeholder="Ask for code, algorithms, diploma details, or any task..." autocomplete="off">
+      <button class="send-btn" id="sendPromptBtn">
+        <span>Send</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </div>
+
+    <!-- Quick Chips -->
+    <div class="chips-container">
+      <div class="chip" data-prompt="Write a Python script for QuickSort with comments">⚡ Python QuickSort</div>
+      <div class="chip" data-prompt="Write a modern HTML and CSS button with glowing animation">🎨 CSS Glowing Button</div>
+      <div class="chip" data-prompt="What diploma engineering courses are available at RITP Pune?">🎓 RITP Courses</div>
+      <div class="chip" data-prompt="Write a JavaScript function to reverse an array and explain it">💻 JS Reverse Array</div>
+      <div class="chip" data-prompt="Who is the principal and founder of RITP Pune?">🏫 RITP Leadership</div>
+    </div>
+
+    <!-- IN-UI FLOATING TASK & CODE WINDOW -->
+    <div class="task-window hidden" id="taskWindow">
+      <div class="window-header">
+        <div class="window-title-area">
+          <span class="window-status-pill" id="windowPill">COMPLETED</span>
+          <span class="window-title" id="windowTitle">💻 Task Result</span>
+        </div>
+        <div class="window-actions">
+          <button class="win-btn" id="minWinBtn" title="Minimize">_</button>
+          <button class="win-btn close" id="closeWinBtn" title="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="window-body" id="windowBody">
+        <!-- Code Section (Visible if code was generated) -->
+        <div class="code-wrapper" id="codeWrapper">
+          <div class="code-top-bar">
+            <span class="code-lang-tag" id="codeLangTag">PYTHON</span>
+            <button class="copy-btn" id="copyCodeBtn">
+              <span>📋 Copy Code</span>
+            </button>
+          </div>
+          <pre><code class="language-python" id="codeBlock">// Code will render here...</code></pre>
+        </div>
+
+        <!-- Markdown / Detailed Explanation Section -->
+        <div class="formatted-content" id="markdownOutput">
+          <!-- Formatted explanation will render here -->
+        </div>
+      </div>
+
+      <div class="window-footer">
+        <span id="windowMetaInfo">⚡ Generated by Swastik 2.0</span>
+        <button class="audio-replay-btn" id="replayAudioBtn">
+          <span>🔊 Replay Speech</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const screen = document.getElementById('screen');
+    const leftEye = document.getElementById('leftEye');
+    const rightEye = document.getElementById('rightEye');
+    const statusLabel = document.getElementById('statusLabel');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const dialogueText = document.getElementById('dialogueText');
+    const micToggleBtn = document.getElementById('micToggleBtn');
+    const textPromptInput = document.getElementById('textPromptInput');
+    const sendPromptBtn = document.getElementById('sendPromptBtn');
+
+    // Window Elements
+    const taskWindow = document.getElementById('taskWindow');
+    const windowTitle = document.getElementById('windowTitle');
+    const windowPill = document.getElementById('windowPill');
+    const codeWrapper = document.getElementById('codeWrapper');
+    const codeLangTag = document.getElementById('codeLangTag');
+    const codeBlock = document.getElementById('codeBlock');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const markdownOutput = document.getElementById('markdownOutput');
+    const minWinBtn = document.getElementById('minWinBtn');
+    const closeWinBtn = document.getElementById('closeWinBtn');
+    const replayAudioBtn = document.getElementById('replayAudioBtn');
+
+    let isMicActive = false;
+    let isProcessing = false;
+    let availableVoices = [];
+    let activeUtterance = null;
+    let lastSpokenReply = "";
+    let rawGeneratedCode = "";
+
+    // Load Browser Voices
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    loadVoices();
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    // Natural Eye Blink Cycle
+    setInterval(() => {
+      if (!screen.className.includes('state-thinking') && !screen.className.includes('state-speaking')) {
+        leftEye.classList.add('blink');
+        rightEye.classList.add('blink');
+        setTimeout(() => {
+          leftEye.classList.remove('blink');
+          rightEye.classList.remove('blink');
+        }, 140);
+      }
+    }, 4000);
+
+    function setExpression(state) {
+      screen.className = 'oled-screen';
+      if (state) screen.classList.add(`state-${state}`);
+    }
+
+    // Speech Recognition Setup
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        if (!isProcessing) {
+          setExpression('listening');
+          updateStatus("LISTENING", "#00f0ff");
+          dialogueText.innerText = "Listening... Speak your task or code request.";
+        }
+      };
+
+      recognition.onresult = async (event) => {
+        if (isProcessing) return;
+        const lastResultIndex = event.results.length - 1;
+        const speech = event.results[lastResultIndex][0].transcript.trim();
+        if (!speech) return;
+
+        textPromptInput.value = speech;
+        handleUserPrompt(speech);
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error !== 'no-speech') {
+          console.warn("Speech error:", e.error);
+        }
+      };
+
+      recognition.onend = () => {
+        if (isMicActive && !isProcessing) {
+          try { recognition.start(); } catch (err) {}
+        }
+      };
+    }
+
+    function toggleMic() {
+      if (!recognition) {
+        alert("Speech Recognition not supported in this browser. You can type queries in the box!");
+        return;
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.resume();
+      }
+
+      isMicActive = !isMicActive;
+      if (isMicActive) {
+        micToggleBtn.classList.add('mic-active');
+        try {
+          recognition.start();
+        } catch (e) {}
+      } else {
+        micToggleBtn.classList.remove('mic-active');
+        try {
+          recognition.stop();
+        } catch (e) {}
+        setExpression('');
+        updateStatus("READY", "#64748b");
+        dialogueText.innerText = "Mic paused. Type a request or click the mic to talk.";
+      }
+    }
+
+    micToggleBtn.addEventListener('click', toggleMic);
+
+    // Send Button & Enter Key Handling
+    sendPromptBtn.addEventListener('click', () => {
+      const text = textPromptInput.value.trim();
+      if (text) handleUserPrompt(text);
+    });
+
+    textPromptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const text = textPromptInput.value.trim();
+        if (text) handleUserPrompt(text);
+      }
+    });
+
+    // Chip click handlers
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const prompt = chip.getAttribute('data-prompt');
+        textPromptInput.value = prompt;
+        handleUserPrompt(prompt);
+      });
+    });
+
+    function updateStatus(label, color = "#64748b") {
+      statusLabel.innerText = label;
+      statusIndicator.style.color = color;
+    }
+
+    // Core Query Handler
+    async function handleUserPrompt(prompt) {
+      if (isProcessing) return;
+      isProcessing = true;
+
+      if (recognition && isMicActive) {
+        try { recognition.stop(); } catch (e) {}
+      }
+
+      dialogueText.innerText = `You: "${prompt}"`;
+      updateStatus("THINKING & SOLVING...", "#f59e0b");
+      setExpression('thinking');
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: prompt })
+        });
+
+        if (!response.ok) throw new Error("Could not connect to Swastik backend");
+
+        const data = await response.json();
+        const spokenReply = data.reply || "Task complete.";
+        lastSpokenReply = spokenReply;
+        rawGeneratedCode = data.code || "";
+
+        // Display in In-UI Task Window
+        renderTaskWindow(data);
+
+        // Update Subtitles & Robot Face
+        dialogueText.innerText = `Swastik: "${spokenReply}"`;
+        updateStatus("SPEAKING...", "#10b981");
+        setExpression('speaking');
+
+        // Speak the concise summary aloud
+        speak(spokenReply);
+
+      } catch (err) {
+        updateStatus("ERROR", "#ef4444");
+        dialogueText.innerText = `Error: ${err.message}`;
+        setExpression('');
+        setTimeout(finishProcessing, 3000);
+      }
+    }
+
+    // Render In-UI Task & Code Window
+    function renderTaskWindow(data) {
+      windowTitle.innerText = data.title || "Task Result";
+      taskWindow.classList.remove('hidden');
+      taskWindow.classList.remove('minimized');
+
+      // 1. Code Block
+      if (data.has_code && data.code) {
+        codeWrapper.style.display = "block";
+        const lang = data.language || "python";
+        codeLangTag.innerText = lang.toUpperCase();
+        codeBlock.className = `language-${lang}`;
+        codeBlock.textContent = data.code;
+        if (window.Prism) {
+          Prism.highlightElement(codeBlock);
+        }
+      } else {
+        codeWrapper.style.display = "none";
+      }
+
+      // 2. Formatted Markdown / Detailed Text
+      let displayContent = data.display || "";
+      // Strip outer code block if already shown in code window
+      if (data.has_code && data.code) {
+        displayContent = displayContent.replace(/```[a-zA-Z0-9_-]*\s*\n[\s\S]*?```/g, "").trim();
+      }
+
+      if (displayContent && window.marked) {
+        markdownOutput.innerHTML = marked.parse(displayContent);
+        markdownOutput.style.display = "block";
+      } else if (displayContent) {
+        markdownOutput.innerText = displayContent;
+        markdownOutput.style.display = "block";
+      } else {
+        markdownOutput.style.display = "none";
+      }
+
+      // Smooth scroll into view
+      taskWindow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Copy Code Button
+    copyCodeBtn.addEventListener('click', () => {
+      if (!rawGeneratedCode) return;
+      navigator.clipboard.writeText(rawGeneratedCode).then(() => {
+        copyCodeBtn.classList.add('copied');
+        copyCodeBtn.innerHTML = "<span>✓ Copied!</span>";
+        setTimeout(() => {
+          copyCodeBtn.classList.remove('copied');
+          copyCodeBtn.innerHTML = "<span>📋 Copy Code</span>";
+        }, 2000);
+      }).catch(err => {
+        console.error("Failed to copy:", err);
+      });
+    });
+
+    // Window Minimize & Close
+    minWinBtn.addEventListener('click', () => {
+      taskWindow.classList.toggle('minimized');
+      minWinBtn.innerText = taskWindow.classList.contains('minimized') ? '□' : '_';
+    });
+
+    closeWinBtn.addEventListener('click', () => {
+      taskWindow.classList.add('hidden');
+    });
+
+    // Replay Speech Button
+    replayAudioBtn.addEventListener('click', () => {
+      if (lastSpokenReply) {
+        speak(lastSpokenReply);
+      }
+    });
+
+    // Voice Synthesis Output
+    function speak(text) {
+      if (!('speechSynthesis' in window)) {
+        finishProcessing();
+        return;
+      }
+
+      if (availableVoices.length === 0) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      activeUtterance = utterance;
+
+      if (availableVoices.length > 0) {
+        const preferredVoice = availableVoices.find(v =>
+          (v.lang.startsWith('en') && (v.name.includes('Samantha') || v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Karen') || v.name.includes('Daniel')))
+        ) || availableVoices.find(v => v.lang.startsWith('en')) || availableVoices[0];
+
+        if (preferredVoice) {
+          utterance.voice = preferredVoice;
+        }
+      }
+
+      utterance.pitch = 1.15;
+      utterance.rate = 1.05;
+      utterance.volume = 1.0;
+
+      let ended = false;
+      function onFinished() {
+        if (ended) return;
+        ended = true;
+        activeUtterance = null;
+        finishProcessing();
+      }
+
+      utterance.onend = onFinished;
+      utterance.onerror = (e) => {
+        console.warn("Speech synthesis error:", e);
+        onFinished();
+      };
+
+      const estimatedDurationMs = Math.max(2500, (text.split(' ').length / 2.5) * 1000 + 1500);
+      setTimeout(() => {
+        if (!ended && isProcessing) {
+          onFinished();
+        }
+      }, estimatedDurationMs);
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function finishProcessing() {
+      isProcessing = false;
+      setExpression('success');
+      setTimeout(() => {
+        if (isMicActive) {
+          setExpression('listening');
+          updateStatus("LISTENING...", "#00f0ff");
+          dialogueText.innerText = "I'm listening...";
+          try { recognition.start(); } catch (e) {}
+        } else {
+          setExpression('');
+          updateStatus("READY", "#64748b");
+        }
+      }, 1200);
+    }
+  </script>
+</body>
+
+</html>
